@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522">
+<meta name="description" content="GYM TRACKER — дневник тренировок">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>GYM TRACKER</title>
+<style>
+:root{color-scheme:dark;--bg:#0c111b;--panel:#151e2d;--panel2:#1d293b;--line:#29364a;--text:#f1f5fb;--muted:#9baac0;--blue:#3977ed;--green:#42c58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 15px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 0 18px}.brand{font-weight:900;font-size:23px;letter-spacing:1px}.brand span{color:#6e9cff}.sub,.muted{color:var(--muted);font-size:12px}
+.pill{background:#1b2b47;color:#8eb2ff;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.statnum{font-size:30px;font-weight:800;margin-top:3px}
+nav{display:flex;gap:3px;border-bottom:1px solid var(--line);margin-bottom:17px;overflow:auto}nav button{flex:1;white-space:nowrap;background:none;border:0;color:var(--muted);padding:12px 9px;border-bottom:2px solid transparent;font-size:13px}nav button.active{color:white;border-color:var(--blue);font-weight:700}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 17px}.day{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 3px;border-radius:11px}.day.active{background:#2859b7;border-color:#5289f7}.day small{display:block;font-size:11px;margin-top:4px;opacity:.8}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--blue);color:white;font-weight:700}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn.danger{background:#48252d;color:#ffb8c2}
+.exercise{margin:10px 0}.exercise h3{margin:0;font-size:16px}.exercisehead{display:flex;justify-content:space-between;gap:10px;align-items:start}.textbtn{background:none;border:0;color:#9bbaff;padding:5px;font-size:12px}
+.gridhead,.setrow{display:grid;grid-template-columns:28px 1fr 1fr 35px;gap:7px;align-items:center}.gridhead{font-size:11px;color:var(--muted);text-align:center;margin-top:13px}.setrow{margin-top:7px}.setrow input[type=number],.field{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:9px 5px;text-align:center}.setrow input[type=checkbox]{width:19px;height:19px;accent-color:var(--blue);justify-self:center}
+.actions{display:flex;justify-content:space-between;margin-top:10px}.hidden{display:none!important}.sectiontitle{font-size:19px;font-weight:800;margin:3px 0 12px}.daygroup{margin-bottom:12px}.daygroup h3{font-size:15px}.lineitem{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+input,button{font:inherit}input:focus{outline:1px solid #6797ff}.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:18px}.modalbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(100%,420px)}label{display:block;color:var(--muted);font-size:12px;margin:12px 0}label input{display:block;margin-top:6px;text-align:left!important;padding:11px!important}.modalbuttons{display:flex;gap:8px;margin-top:15px}.modalbuttons button{flex:1}.empty{text-align:center;padding:28px 10px;color:var(--muted)}.bar{height:8px;background:var(--panel2);border-radius:10px;overflow:hidden;margin-top:8px}.bar div{height:100%;background:var(--blue)}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
+@media(min-width:600px){.app{padding:25px}.exercise{padding:4px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">GYM <span>TRACKER</span></div><div class="sub">YOUR TRAINING. YOUR PROGRESS.</div></div><span class="pill">● LOCAL</span></header>
+<div class="stats">
+ <div class="card"><div class="muted">СОХРАНЕНО ТРЕНИРОВОК</div><div class="statnum" id="total">0</div></div>
+ <div class="card"><div class="muted">ВЫПОЛНЕНО ПОДХОДОВ</div><div class="statnum" id="totalsets">0</div></div>
+</div>
+<nav><button class="active" data-tab="work">Тренировка</button><button data-tab="program">Программа</button><button data-tab="history">История</button><button data-tab="progress">Прогресс</button></nav>
+<section id="work">
+ <b>ВЫБЕРИ ДЕНЬ</b><div class="days" id="days"></div>
+ <div class="row"><div><div class="sectiontitle" id="daytitle">Понедельник</div><div class="muted" id="daycount"></div></div><button class="btn" id="addwork">+ Упражнение</button></div>
+ <div id="exerciseList"></div>
+ <div class="card" style="margin-top:15px"><b>Завершение тренировки</b><p class="muted">Отметь выполненные подходы и сохрани занятие в историю.</p><button class="btn" style="width:100%" id="finish">✓ Сохранить тренировку</button></div>
+</section>
+<section id="program" class="hidden"><div class="sectiontitle">Моя программа</div><div id="programList"></div></section>
+<section id="history" class="hidden"><div class="sectiontitle">История тренировок</div><div id="historyList"></div></section>
+<section id="progress" class="hidden"><div class="sectiontitle">Мой прогресс</div><div class="card"><b>Рабочие веса</b><p class="muted">Максимальный записанный вес по упражнениям.</p><div id="progressList"></div></div></section>
+<footer>GYM TRACKER · Данные хранятся на этом устройстве</footer>
+</div>
+<div class="modal hidden" id="modal"><div class="modalbox"><b id="modalTitle">Новое упражнение</b><label>Название упражнения<input id="exname" class="field" placeholder="Например, Жим лёжа"></label><label>Количество подходов<input id="exsets" class="field" type="number" min="1" max="15" value="3"></label><div class="modalbuttons"><button class="btn" id="saveex">Сохранить</button><button class="btn secondary" id="cancel">Отмена</button></div><div id="deletearea"></div></div></div>
+<script>
+(()=>{
+const days=['Понедельник','Среда','Пятница','Суббота'],short=['ПН','СР','ПТ','СБ'],key='gym_tracker_pwa_v1';
+const $=id=>document.getElementById(id);let selected=days[0],editId=null,editDay=null;
+const blank=()=>({exercises:Object.fromEntries(days.map(d=>[d,[]])),history:[]});
+let data;try{data=JSON.parse(localStorage.getItem(key))||blank()}catch(e){data=blank()}
+if(!data.exercises)data=blank();days.forEach(d=>data.exercises[d]??=[]);data.history??=[];
+const persist=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch(e){alert('Не удалось сохранить данные. Проверь свободное место в браузере.')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+function totals(){$('total').textContent=data.history.length;$('totalsets').textContent=data.history.reduce((n,h)=>n+h.exercises.reduce((a,e)=>a+e.sets.length,0),0)}
+function renderWork(){
+ $('days').innerHTML=days.map((d,i)=>`<button class="day ${selected===d?'active':''}" data-day="${d}"><b>${short[i]}</b><small>${data.exercises[d].length} упр.</small></button>`).join('');
+ $('daytitle').textContent=selected;$('daycount').textContent=data.exercises[selected].length+' упражнений';
+ const arr=data.exercises[selected];
+ $('exerciseList').innerHTML=arr.length?arr.map(e=>`<div class="card exercise"><div class="exercisehead"><div><h3>${esc(e.name)}</h3><span class="muted">${e.sets.length} подходов</span></div><button class="textbtn" data-edit="${e.id}">✎ Изменить</button></div><div class="gridhead"><span>№</span><span>Вес (кг)</span><span>Повторы</span><span>✓</span></div>${e.sets.map((s,i)=>`<div class="setrow"><span class="muted" style="text-align:center">${i+1}</span><input aria-label="Вес" type="number" min="0" step=".5" placeholder="0" value="${esc(s.weight)}" data-set="${e.id}" data-index="${i}" data-field="weight"><input aria-label="Повторы" type="number" min="0" step="1" placeholder="0" value="${esc(s.reps)}" data-set="${e.id}" data-index="${i}" data-field="reps"><input type="checkbox" ${s.done?'checked':''} data-set="${e.id}" data-index="${i}" data-field="done"></div>`).join('')}<div class="actions"><button class="textbtn" data-more="${e.id}">+ Подход</button><button class="textbtn" data-remove="${e.id}">Удалить</button></div></div>`).join(''):'<div class="card empty">🏋️<br><b style="color:var(--text)">Пока нет упражнений</b><br>Добавь первое упражнение для этого дня.</div>';
+}
+function renderProgram(){$('programList').innerHTML=days.map(d=>`<div class="card daygroup"><div class="row"><b>${d}</b><button class="textbtn" data-new="${d}">+ Добавить</button></div>${data.exercises[d].length?data.exercises[d].map(e=>`<div class="lineitem"><span>${esc(e.name)} <span class="muted">· ${e.sets.length} подх.</span></span><button class="textbtn" data-edit="${e.id}" data-edit-day="${d}">✎</button></div>`).join(''):'<p class="muted">Нет упражнений</p>'}</div>`).join('')}
+function renderHistory(){$('historyList').innerHTML=data.history.length?data.history.slice().reverse().map((h,i)=>`<div class="card daygroup"><div class="row"><b>${esc(h.date)}</b><button class="textbtn" data-history-delete="${data.history.length-1-i}">Удалить</button></div><div class="muted">${esc(h.day)} · ${h.exercises.length} упражнений</div>${h.exercises.map(e=>`<div class="lineitem"><span>${esc(e.name)}</span><span class="muted">${e.sets.length} подх.</span></div>`).join('')}</div>`).join(''):'<div class="card empty">История пока пуста.<br>Сохрани первую тренировку!</div>'}
+function renderProgress(){let names=[...new Set(data.history.flatMap(h=>h.exercises.map(e=>e.name)))];$('progressList').innerHTML=names.length?names.map(n=>{let vals=data.history.flatMap(h=>h.exercises.filter(e=>e.name===n).flatMap(e=>e.sets.map(s=>Number(s.weight)||0))).filter(v=>v>0),max=Math.max(...vals);return `<div style="margin-top:17px"><div class="row"><b>${esc(n)}</b><b>${max} кг</b></div><div class="bar"><div style="width:${Math.max(3,Math.min(100,max/(Math.max(max,1)*1.3)*100))}%"></div></div><div class="muted">${vals.length} записей</div></div>`}).join(''):'<p class="muted">Здесь появятся данные после сохранения тренировок.</p>'}
+function render(){totals();renderWork();renderProgram();renderHistory();renderProgress()}
+function openModal(day,e){editDay=day;editId=e?.id||null;$('modalTitle').textContent=e?'Изменить упражнение':'Новое упражнение';$('exname').value=e?.name||'';$('exsets').value=e?.sets.length||3;$('deletearea').innerHTML=e?'<button class="textbtn" id="deleteFromModal">Удалить упражнение</button>':'';$('modal').classList.remove('hidden')}
+function closeModal(){$('modal').classList.add('hidden')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+if(b.dataset.tab){document.querySelectorAll('nav button').forEach(t=>t.classList.toggle('active',t===b));['work','program','history','progress'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab));return}
+if(b.dataset.day){selected=b.dataset.day;renderWork();return}
+if(b.id==='addwork'){openModal(selected);return}if(b.dataset.new){openModal(b.dataset.new);return}
+if(b.dataset.edit){let d=b.dataset.editDay||selected,e=data.exercises[d].find(x=>x.id===b.dataset.edit);if(e)openModal(d,e);return}
+if(b.id==='cancel'){closeModal();return}
+if(b.id==='saveex'){let name=$('exname').value.trim(),count=Math.max(1,Math.min(15,Number($('exsets').value)||3));if(!name){$('exname').focus();return}let e=data.exercises[editDay].find(x=>x.id===editId);if(e){e.name=name;while(e.sets.length<count)e.sets.push({weight:'',reps:'',done:false});e.sets=e.sets.slice(0,count)}else data.exercises[editDay].push({id:uid(),name,sets:Array.from({length:count},()=>({weight:'',reps:'',done:false}))});persist();closeModal();render();return}
+if(b.id==='deleteFromModal'){if(confirm('Удалить упражнение?')){data.exercises[editDay]=data.exercises[editDay].filter(e=>e.id!==editId);persist();closeModal();render()}return}
+if(b.dataset.remove){if(confirm('Удалить упражнение?')){data.exercises[selected]=data.exercises[selected].filter(e=>e.id!==b.dataset.remove);persist();render()}return}
+if(b.dataset.more){let e=data.exercises[selected].find(x=>x.id===b.dataset.more);if(e){e.sets.push({weight:'',reps:'',done:false});persist();renderWork()}return}
+if(b.id==='finish'){let exercises=data.exercises[selected].filter(e=>e.sets.some(s=>s.done)).map(e=>({name:e.name,sets:e.sets.filter(s=>s.done).map(s=>({weight:s.weight,reps:s.reps}))}));if(!exercises.length){alert('Отметь хотя бы один выполненный подход.');return}data.history.push({date:new Date().toLocaleString('ru-RU'),day:selected,exercises});data.exercises[selected].forEach(e=>e.sets.forEach(s=>s.done=false));persist();render();alert('Тренировка сохранена! Отличная работа.');return}
+if(b.dataset.historyDelete!==undefined&&confirm('Удалить запись из истории?')){data.history.splice(Number(b.dataset.historyDelete),1);persist();render()}
+});
+document.addEventListener('change',ev=>{let t=ev.target;if(!t.dataset.set)return;let e=data.exercises[selected].find(x=>x.id===t.dataset.set);if(!e)return;let s=e.sets[Number(t.dataset.index)];if(s){s[t.dataset.field]=t.dataset.field==='done'?t.checked:t.value;persist()}});
+render();
+})();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
